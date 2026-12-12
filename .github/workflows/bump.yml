@@ -1,0 +1,36 @@
+# Points the cask at the newest release of gelenmedya/rustyfiles. The Mac disk image is
+# uploaded some time after the release is made, so this looks every few hours and does nothing
+# until it is there; it also picks up an image that was uploaded again (a new checksum).
+name: bump
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the cask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view -R gelenmedya/rustyfiles --json tagName --jq .tagName)
+          version=${tag#v}
+          if ! gh release download "$tag" -R gelenmedya/rustyfiles -p rustyfiles-mac.dmg -O /tmp/rustyfiles-mac.dmg; then
+            echo "no Mac disk image in $tag yet"
+            exit 0
+          fi
+          sha=$(sha256sum /tmp/rustyfiles-mac.dmg | cut -d' ' -f1)
+          sed -i -E "s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" Casks/rustyfiles.rb
+          if git diff --quiet; then
+            echo "already at $version"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "rustyfiles $version"
+          git push
