@@ -1,6 +1,6 @@
 cask "rustyfiles" do
-  version "1.3.2"
-  sha256 "ab289f5583c4b7fabc71ad1da4b091b837e44936c7cd7583ec1dcabc5e2b2166"
+  version "1.3.3"
+  sha256 "2eb37b17ee1fa37c5e135ab15f0eb3c0a3222ea50c767823c18d51df6bfcf53e"
 
   url "https://github.com/gelenmedya/rustyfiles/releases/download/v#{version}/rustyfiles-mac.dmg"
   name "rustyfiles"
